@@ -63,8 +63,8 @@ Use the repo's `.venv` (see Environment note below) rather than a bare `python`:
 **Every new character is part of the 98-card character set**, so always pass
 `--set-number "<n>/98"`. The number prints where the real year badge would have gone. Don't ask the
 user for it. Use the next unused number: one more than the highest `N/98` already assigned. Check
-the `character-cards` branch and any unmerged `characters/*` branches, so two open PRs don't claim
-the same number:
+the `character-cards` branch and any leftover unmerged `characters/*` branches, so two cards don't
+claim the same number:
 
 ```bash
 REMOTE=$(git remote | grep -x myfork || echo origin)  # the fork: `origin` in cloud sessions
@@ -171,23 +171,20 @@ happy, display the final image again with the Read tool (even if it looks the sa
 iteration you showed) alongside the final stat line/points total, and confirm the file path. If
 they want a different save location, pass `--output-folder`.
 
-### Commit and open a PR into `character-cards`
+### Commit straight to `character-cards`
 
-Every character goes up as a PR into the **`character-cards`** branch, not `master`/`dev`.
-Do this once the user is happy (or when they ask to commit):
+Cards are committed directly to the **`character-cards`** branch on the fork: no per-character branch
+and no PR. Do this once the user is happy (or when they ask to commit):
 
-1. Branch from the latest `character-cards`:
-   `git fetch $REMOTE character-cards && git checkout -b characters/<character-slug> $REMOTE/character-cards`
-   (if you already committed on another branch, cherry-pick or merge onto this one).
+1. Get on the latest `character-cards`:
+   `REMOTE=$(git remote | grep -x myfork || echo origin)` (the fork: `origin` in cloud sessions), then
+   `git checkout character-cards && git pull --ff-only $REMOTE character-cards`.
 2. Commit only that character's `<Character>.jpg`, `<Character>.json` and photo (the folder is
    un-ignored in `.gitignore`), using a message like
    `Add <Character> character card (<Base Player>, <Year>)`.
-3. `git push -u $REMOTE characters/<character-slug>`.
-4. Open the PR with the GitHub MCP `create_pull_request` tool, using `base: character-cards`.
-   Title it like the commit. In the body, list the base player/year, set number, points, and the
-   stat overrides used.
-5. Later tweaks to that character go on the same branch, and the open PR updates with them. Don't
-   open a second PR.
+3. `git push $REMOTE character-cards`.
+
+Merging `character-cards` into `master` happens only when the user asks.
 
 ## Team rosters
 
