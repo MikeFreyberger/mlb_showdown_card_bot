@@ -108,6 +108,7 @@ what you print and what's saved stay obviously in sync).
 | "make him a starter/reliever/closer instead" | `--defense "SP=0"` / `"RP=0"` / `"CL=0"` |
 | "hit for more power" (hitters) | `--stat HR=<count>`, `--stat 2B=<count>` |
 | "give him exactly N doubles/triples/etc on the chart" | `--chart-slots "2B=<N>"` (see below - exact slot count, not a stat guess) |
+| exact ranges (ex: "walk 6-7, single 8-12") | `--chart "SO=1-2,...,HR=17+"` covering 1-20, with matching `--command`/`--outs` |
 | general "better/worse" with no number | Ask what dial they mean and roughly how much - don't
   pick a number for them. You can suggest a starting nudge (ex: "~20 more strikeouts") if it helps,
   but confirm before running. |

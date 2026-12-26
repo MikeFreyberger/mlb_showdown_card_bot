@@ -156,6 +156,42 @@ def parse_chart_slot_targets(raw: str | None) -> dict[str, int]:
     return targets
 
 
+def parse_chart_ranges(raw: str) -> list[ChartCategory]:
+    """Parse an exact chart, ex: 'SO=1-2,FB=3-5,BB=6-7,1B=8-12,2B=13-16,HR=17+', into the result for
+    each roll 1-20. Ranges must be in order with no gaps; end the last one with '+' to run past 20."""
+    results: list[ChartCategory] = []
+    for pair in raw.split(","):
+        name, _, span = pair.strip().partition("=")
+        start, _, end = span.strip().rstrip("+").partition("-")
+        start, end = int(start), int(end or start)
+        if span.strip().endswith("+"):
+            end = max(end, 20)
+        if start != len(results) + 1 or end < start:
+            raise ValueError(f"--chart: '{pair.strip()}' should start at {len(results) + 1}")
+        results += [ChartCategory(name.strip().upper())] * (end - start + 1)
+    if len(results) != 20:
+        raise ValueError(f"--chart must cover rolls 1-20, got 1-{len(results)}")
+    return results
+
+
+def apply_chart_ranges(card: ShowdownPlayerCard, raw: str) -> None:
+    """Replace the fitted chart's results with exact ranges. Command and outs are not changed, so the
+    ranges have to agree with them."""
+    chart = card.chart
+    results = parse_chart_ranges(raw)
+    outs = sum(category.is_out for category in results)
+    if outs != chart.outs_full:
+        raise ValueError(f"--chart has {outs} outs but the card has {chart.outs_full} - set --command/--outs to match")
+    # ROLLS ABOVE 20 (OPPONENT ADVANTAGE BONUSES) REPEAT THE TOP RESULT
+    chart.results = {roll: results[min(roll, 20) - 1] for roll in chart.results}
+    chart.values = {
+        category: sum(float(chart.slot_values.get(roll, 0)) for roll, result in chart.results.items() if result == category)
+        for category in chart.categories_list
+    }
+    chart.ranges = {}
+    chart.generate_range_strings()
+
+
 def merge_args_into_state(args: argparse.Namespace, prev: dict | None) -> dict:
     """Combine this run's CLI args with any previously saved state for this character.
 
@@ -203,6 +239,7 @@ def merge_args_into_state(args: argparse.Namespace, prev: dict | None) -> dict:
         "defense": defense,
         "command": command,
         "outs": outs,
+        "chart": args.chart or prev.get("chart"),
         "speed": args.speed if args.speed is not None else prev.get("speed"),
         "speed_letter": args.speed_letter or prev.get("speed_letter"),
         "ip": args.ip if args.ip is not None else prev.get("ip"),
@@ -281,6 +318,9 @@ def construct_card(card_data: dict, state: dict) -> ShowdownPlayerCard:
     # DEFENSE / SPEED / IP ARE NOT PART OF THE CHART FIT -> APPLY DIRECTLY + RECALCULATE POINTS
     defense_overrides = {position_from_str(k): v for k, v in state["defense"].items()}
     needs_recalc = False
+    if state.get("chart"):
+        apply_chart_ranges(card, state["chart"])
+        needs_recalc = True
     if defense_overrides:
         card.positions_and_defense.update(defense_overrides)
         card.positions_and_defense_for_visuals = card.calc_positions_and_defense_for_visuals()
@@ -375,6 +415,7 @@ def main():
     parser.add_argument("--command", type=int, default=None, help="Control/onbase number override (use with --outs)")
     parser.add_argument("--outs", type=int, default=None, help="Outs override (use with --command)")
     parser.add_argument("--defense", default=None, help="Defense/role override as 'POS=RATING,POS2=RATING2' (ex: 'SP=0' for a starting pitcher role, 'SS=15' for a hitter). Merges into any saved overrides.")
+    parser.add_argument("--chart", default=None, help="Exact chart ranges for rolls 1-20, ex: 'SO=1-2,FB=3-5,BB=6-7,1B=8-12,1B+=13-14,2B=15,3B=16,HR=17+'. Outs must match --outs.")
     parser.add_argument("--chart-slots", default=None, help=f"Target an EXACT number of chart die-roll slots for a category, as 'CAT=COUNT,CAT2=COUNT2' (ex: '2B=2,3B=4'). Only supports {sorted(CHART_SLOT_STAT_KEY)} - searches for the --stat value that produces exactly that many slots, rather than you guessing one. Not merged with --stat for the same category in the same run.")
     parser.add_argument("--speed", type=int, default=None, help="Hitter speed rating override")
     parser.add_argument("--speed-letter", choices=["A", "B", "C"], default=None, help="Hitter speed letter override (default B if --speed set)")
