@@ -128,7 +128,8 @@ def parse_defense_overrides(raw: str | None) -> dict[str, int]:
     overrides = {}
     for pair in raw.split(","):
         pos_str, rating_str = pair.split("=", 1)
-        overrides[position_from_str(pos_str).name] = int(rating_str.strip())
+        rating_str = rating_str.strip()
+        overrides[position_from_str(pos_str).name] = None if rating_str.lower() == "none" else int(rating_str)
     return overrides
 
 
@@ -169,8 +170,8 @@ def parse_chart_ranges(raw: str) -> list[ChartCategory]:
         if start != len(results) + 1 or end < start:
             raise ValueError(f"--chart: '{pair.strip()}' should start at {len(results) + 1}")
         results += [ChartCategory(name.strip().upper())] * (end - start + 1)
-    if len(results) != 20:
-        raise ValueError(f"--chart must cover rolls 1-20, got 1-{len(results)}")
+    if len(results) < 20:
+        raise ValueError(f"--chart must cover at least rolls 1-20, got 1-{len(results)}")
     return results
 
 
@@ -179,11 +180,11 @@ def apply_chart_ranges(card: ShowdownPlayerCard, raw: str) -> None:
     ranges have to agree with them."""
     chart = card.chart
     results = parse_chart_ranges(raw)
-    outs = sum(category.is_out for category in results)
+    outs = sum(category.is_out for category in results[:20])
     if outs != chart.outs_full:
         raise ValueError(f"--chart has {outs} outs but the card has {chart.outs_full} - set --command/--outs to match")
-    # ROLLS ABOVE 20 (OPPONENT ADVANTAGE BONUSES) REPEAT THE TOP RESULT
-    chart.results = {roll: results[min(roll, 20) - 1] for roll in chart.results}
+    # ROLLS PAST THE END OF THE GIVEN RANGES (OPPONENT ADVANTAGE BONUSES) REPEAT THE TOP RESULT
+    chart.results = {roll: results[min(roll, len(results)) - 1] for roll in chart.results}
     chart.values = {
         category: sum(float(chart.slot_values.get(roll, 0)) for roll, result in chart.results.items() if result == category)
         for category in chart.categories_list
@@ -322,7 +323,8 @@ def construct_card(card_data: dict, state: dict) -> ShowdownPlayerCard:
         apply_chart_ranges(card, state["chart"])
         needs_recalc = True
     if defense_overrides:
-        card.positions_and_defense.update(defense_overrides)
+        merged = {**card.positions_and_defense, **defense_overrides}
+        card.positions_and_defense = {position: rating for position, rating in merged.items() if rating is not None}
         card.positions_and_defense_for_visuals = card.calc_positions_and_defense_for_visuals()
         card.positions_and_defense_string = card.positions_and_defense_as_string(is_horizontal=True)
         needs_recalc = True

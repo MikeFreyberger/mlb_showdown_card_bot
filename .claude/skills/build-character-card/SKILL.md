@@ -110,10 +110,10 @@ what you print and what's saved stay obviously in sync).
 | "pitch deeper into games" / "more innings" | `--ip <rating>` |
 | "faster on the bases" (hitters) | `--speed <rating>` `[--speed-letter A\|B\|C]` |
 | "better/worse defense at X" (hitters) | `--defense "X=<rating>"` |
-| "make him a starter/reliever/closer instead" | `--defense "SP=0"` / `"RP=0"` / `"CL=0"` |
+| "make him a starter/reliever/closer instead" | `--defense "SP=0"` / `"RP=0"` / `"CL=0"`; drop the old role with `=none` (ex: `"CL=none,RP=0"`) |
 | "hit for more power" (hitters) | `--stat HR=<count>`, `--stat 2B=<count>` |
 | "give him exactly N doubles/triples/etc on the chart" | `--chart-slots "2B=<N>"` (see below - exact slot count, not a stat guess) |
-| exact ranges (ex: "walk 6-7, single 8-12") | `--chart "SO=1-2,...,HR=17+"` covering 1-20, with matching `--command`/`--outs` |
+| exact ranges (ex: "walk 6-7, single 8-12") | `--chart "SO=1-2,...,HR=17+"` covering at least 1-20 (ex: `...,1B=18-20,HR=21+`), with matching `--command`/`--outs` |
 | general "better/worse" with no number | Ask what dial they mean and roughly how much - don't
   pick a number for them. You can suggest a starting nudge (ex: "~20 more strikeouts") if it helps,
   but confirm before running. |
