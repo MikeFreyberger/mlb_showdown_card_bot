@@ -183,11 +183,11 @@ Pulling in upstream's `master` happens in batches, only when the user asks.
 
 ## Team rosters
 
-Each `<owner>_team.txt` in the repo root is a roster. To see which cards a team has and which are
-still needed (writes and opens `mlb_showdown_bot/scripts/output/teams.html`):
+Each `<owner>_team.txt` in the repo root is a roster. The card tracker is a local web app showing each
+team's made and missing cards, what's been printed, and building print PDFs:
 
 ```bash
-.venv/bin/python -m mlb_showdown_bot.scripts.team_viewer [owner]
+.venv/bin/python -m mlb_showdown_bot.scripts.card_tracker
 ```
 
 ## Environment note

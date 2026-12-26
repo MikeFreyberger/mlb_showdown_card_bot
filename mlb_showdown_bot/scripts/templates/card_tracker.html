@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Card tracker</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#111827;color:#f9fafb;font:16px/1.4 system-ui,sans-serif}
+header,main{max-width:1280px;margin:auto;padding:16px 20px 0}
+main{padding-bottom:140px}
+h1{margin:0 0 12px;font-size:28px}
+h2{margin:28px 0 12px;font-size:16px;color:#9ca3af;text-transform:uppercase;letter-spacing:.08em}
+button,select{font:inherit;color:inherit;background:#374151;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+button[aria-pressed=true],button.go{background:#f9fafb;color:#111827;font-weight:600}
+nav,.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tools{margin-top:16px}
+.tools p{margin:0 auto 0 0;color:#d1d5db}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:20px 16px}
+.tile{position:relative}
+.pick{display:block;width:100%;padding:0;border-radius:10px;background:none}
+.pick img,.missing{display:block;width:100%;aspect-ratio:1488/2079;border-radius:10px}
+.on .pick{box-shadow:0 0 0 5px #3b82f6}
+.missing{display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;border:2px dashed #f59e0b;color:#f59e0b;font-size:20px;text-transform:capitalize}
+.cap{margin-top:8px;font-size:14px;color:#9ca3af}
+.cap b{display:block;color:#f9fafb;text-transform:capitalize}
+.cap a{color:inherit}
+.badge{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600}
+.printed{background:#065f46}.todo{background:#4b5563}.need{background:#92400e}
+#bar{position:fixed;inset:auto 0 0;background:#1f2937;border-top:1px solid #374151;padding:12px 20px}
+#bar .tools{max-width:1240px;margin:auto}
+</style></head><body>
+<header><h1>Card tracker</h1><nav id="tabs"></nav><div class="tools" id="tools"></div></header>
+<main id="content">Loading…</main>
+<footer id="bar"><div class="tools"><p id="msg" aria-live="polite"></p>
+<select id="paper" aria-label="Paper size"><option value="letter">Letter</option><option value="tabloid">Tabloid 11x17</option></select>
+<button id="sheet" class="go">Make print PDF</button><button id="mark">Mark as printed</button><button id="clear">Clear</button></div></footer>
+<script>
+const PER_PAGE = 9, ALL = 'All cards';
+const $ = id => document.getElementById(id);
+const esc = text => String(text).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const isPrinted = card => card.printed.length > 0;
+const FILTERS = { all: ['All', () => true], todo: ['Not printed', c => !isPrinted(c)], printed: ['Printed', isPrinted] };
+let data, byName, tab, filter = 'all', picked = new Set(), note = '';
+
+const teamSlots = team => team.groups.flat();
+const teamCards = team => teamSlots(team).filter(s => s.card).map(s => byName[s.card]);
+const visibleCards = () => tab === ALL ? data.cards.filter(FILTERS[filter][1]) : teamCards(data.teams.find(t => t.owner === tab));
+
+function tile(card, label) {
+  const status = isPrinted(card) ? `<span class="badge printed">Printed ${esc(card.printed.at(-1))}</span>` : '<span class="badge todo">Not printed</span>';
+  return `<div class="tile ${picked.has(card.name) ? 'on' : ''}">
+    <button class="pick" data-name="${esc(card.name)}" aria-pressed="${picked.has(card.name)}"><img src="${esc(card.image)}" alt="${esc(card.name)}" loading="lazy"></button>
+    <div class="cap"><b>${esc(label)}${esc(card.name)}</b>${esc(card.number)} · ${esc(card.basedOn)} · <a href="${esc(card.image)}" target="_blank">view</a><br>${status}</div></div>`;
+}
+
+function slotTile(slot) {
+  if (slot.card) return tile(byName[slot.card], `${slot.position} · `);
+  return `<div class="tile"><div class="missing">${esc(slot.name)}</div>
+    <div class="cap"><b>${esc(slot.position)} · ${esc(slot.name)}</b><span class="badge need">Needs a card</span></div></div>`;
+}
+
+const grid = tiles => `<div class="grid">${tiles.join('')}</div>`;
+
+function render() {
+  const tabs = [...data.teams.map(t => t.owner), ALL];
+  $('tabs').innerHTML = tabs.map(name => {
+    const team = data.teams.find(t => t.owner === name);
+    const count = team ? `${teamCards(team).length}/${teamSlots(team).length}` : data.cards.length;
+    return `<button data-tab="${esc(name)}" aria-pressed="${name === tab}">${esc(name)} (${count})</button>`;
+  }).join('');
+
+  const team = data.teams.find(t => t.owner === tab);
+  const cards = team ? teamCards(team) : data.cards;
+  const printed = cards.filter(isPrinted).length;
+  const summary = team
+    ? `${cards.length} of ${teamSlots(team).length} made · ${printed} printed · ${cards.length - printed} waiting to print`
+    : `${cards.length} cards made · ${printed} printed · ${cards.length - printed} waiting to print`;
+  const filters = team ? '' : Object.entries(FILTERS).map(([key, [label]]) => `<button data-filter="${key}" aria-pressed="${key === filter}">${label}</button>`).join('');
+  $('tools').innerHTML = `<p>${summary}</p>${filters}<button id="pick-todo">Select not printed</button>`;
+
+  if (team) {
+    const titles = ['Lineup', 'Starting pitchers', 'Relievers'];
+    $('content').innerHTML = team.groups.map((group, i) => `<h2>${titles[i] || 'Bench'}</h2>${grid(group.map(slotTile))}`).join('');
+  } else {
+    const shown = visibleCards();
+    $('content').innerHTML = shown.length ? `<h2>${FILTERS[filter][0]}</h2>${grid(shown.map(c => tile(c, '')))}` : '<h2>Nothing here</h2>';
+  }
+  renderBar();
+}
+
+function renderBar() {
+  const n = picked.size, empty = (PER_PAGE - n % PER_PAGE) % PER_PAGE;
+  $('msg').textContent = note || (n ? `${n} selected · ${Math.ceil(n / PER_PAGE)} page(s), ${empty} empty spot(s)` : 'Tap cards to select them for printing');
+  for (const id of ['sheet', 'mark', 'clear']) $(id).disabled = !n;
+}
+
+async function load() {
+  data = await (await fetch('/api/state')).json();
+  byName = Object.fromEntries(data.cards.map(c => [c.name, c]));
+  picked = new Set([...picked].filter(name => byName[name]));
+  const saved = location.hash.slice(1);
+  tab = tab || [...data.teams.map(t => t.owner), ALL].find(name => encodeURIComponent(name) === saved) || data.teams[0]?.owner || ALL;
+  render();
+}
+
+async function post(url, body) {
+  const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (!response.ok) throw new Error(`Request failed (${response.status}). See the terminal running the tracker.`);
+  return response;
+}
+
+document.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  if (button.dataset.tab) { tab = button.dataset.tab; location.hash = encodeURIComponent(tab); render(); }
+  else if (button.dataset.filter) { filter = button.dataset.filter; render(); }
+  else if (button.dataset.name) { picked.delete(button.dataset.name) || picked.add(button.dataset.name); render(); }
+  else if (button.id === 'pick-todo') { visibleCards().filter(c => !isPrinted(c)).forEach(c => picked.add(c.name)); render(); }
+  else if (button.id === 'clear') { picked.clear(); render(); }
+});
+
+$('sheet').onclick = async () => {
+  // OPEN THE TAB DURING THE CLICK, OTHERWISE THE BROWSER BLOCKS IT AS A POPUP
+  const view = window.open('', '_blank');
+  note = 'Building the PDF…'; renderBar();
+  try {
+    const pdf = await (await post('/api/sheet', { names: [...picked], paper: $('paper').value })).blob();
+    const url = URL.createObjectURL(pdf);
+    if (view) view.location = url; else location.assign(url);
+    note = 'PDF opened. Print at 100% / actual size, then come back and mark them printed.';
+  } catch (error) { view?.close(); note = error.message; }
+  renderBar(); note = '';
+};
+
+$('mark').onclick = async () => {
+  if (!confirm(`Mark ${picked.size} card(s) as printed today?\n\n${[...picked].join('\n')}`)) return;
+  try { await post('/api/printed', { names: [...picked] }); picked.clear(); await load(); }
+  catch (error) { note = error.message; renderBar(); note = ''; }
+};
+
+load().catch(() => { $('content').textContent = "Couldn't load the cards. Check the terminal running the tracker."; });
+</script></body></html>
