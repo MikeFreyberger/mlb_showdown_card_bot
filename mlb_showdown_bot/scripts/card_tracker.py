@@ -19,7 +19,7 @@ from pathlib import Path
 from flask import Flask, abort, jsonify, request, send_file, send_from_directory
 
 from .print_character_cards import (
-    CARDS_FOLDER, PAPER_SIZES, PRINT_FOLDER, PRINT_LOG_PATH, CardLibrary, PrintSheet, normalize_name,
+    CARDS_FOLDER, PRINT_FOLDER, PRINT_LOG_PATH, CardLibrary, PrintSheet, normalize_name,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -114,11 +114,8 @@ def create_app(log_path: Path = PRINT_LOG_PATH) -> Flask:
     @app.post("/api/sheet")
     def sheet():
         cards = requested_cards(library())
-        paper = request.get_json().get("paper", "letter")
-        if paper not in PAPER_SIZES:
-            abort(400, description=f"Unknown paper size: {paper}")
         path = PRINT_FOLDER / "card_sheet.pdf"
-        PrintSheet(PAPER_SIZES[paper]).save(cards, path)
+        PrintSheet().save(cards, path)
         return send_file(path, mimetype="application/pdf", max_age=0)
 
     @app.post("/api/printed")

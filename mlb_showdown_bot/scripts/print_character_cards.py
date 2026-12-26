@@ -95,15 +95,13 @@ class CardLibrary:
         self.log_path.write_text(json.dumps({"runs": self.runs}, indent=2) + "\n")
 
 
-@dataclass
 class PrintSheet:
     """A 3x3 grid of 2.5 x 3.5 in cards, centered on a portrait page with cut marks in the margins.
 
     The page resolution is derived from the card images, so their pixels are placed 1:1 and never
     resampled. The images are a hair wider than 2.5 x 3.5, so ~0.003in is trimmed off each side.
     """
-    page_size: tuple[float, float]
-
+    PAGE_SIZE = (8.5, 11)  # US LETTER, PORTRAIT
     COLS = 3
     ROWS = 3
     CARD_WIDTH = 2.5
@@ -122,7 +120,7 @@ class PrintSheet:
         return len(pages)
 
     def _page(self, cards: list[CharacterCard]) -> Image.Image:
-        page = Image.new("RGB", tuple(round(side * self.dpi) for side in self.page_size), "white")
+        page = Image.new("RGB", tuple(round(side * self.dpi) for side in self.PAGE_SIZE), "white")
         left = (page.width - self.COLS * self.card_px_width) // 2
         top = (page.height - self.ROWS * self.card_px_height) // 2
         for i, card in enumerate(cards):
@@ -152,7 +150,7 @@ class PrintSheet:
             draw.line((left - length, y, left - gap, y), "black", stroke)
             draw.line((right + gap, y, right + length, y), "black", stroke)
 
-        # SCALE REMINDER RUNS UP THE LEFT MARGIN, WHERE THERE'S ROOM ON EVERY PAPER SIZE
+        # SCALE REMINDER RUNS UP THE LEFT MARGIN, WHERE THERE'S ROOM
         text = "Print at 100% / actual size. Each card should measure 2.5 x 3.5 in."
         font = ImageFont.load_default(size=round(0.1 * self.dpi))
         label = Image.new("RGB", (round(font.getlength(text)), round(0.14 * self.dpi)), "white")
@@ -160,12 +158,6 @@ class PrintSheet:
         label = label.rotate(90, expand=True)
         # CENTERED ON THE MIDDLE CARD, CLEAR OF THE CUT MARKS ABOVE AND BELOW IT
         page.paste(label, (left - round(0.2 * self.dpi), (page.height - label.height) // 2))
-
-
-PAPER_SIZES = {
-    "letter": (8.5, 11),
-    "tabloid": (11, 17),  # MUCH WIDER MARGINS, FOR SHOPS THAT WON'T PRINT CLOSE TO THE EDGE
-}
 
 
 class CardPicker:
@@ -214,7 +206,6 @@ def main() -> None:
     which = sheet.add_mutually_exclusive_group(required=True)
     which.add_argument("--cards", help="Comma separated names, in the order they should appear. Repeat a name for extra copies.")
     which.add_argument("--unprinted", action="store_true", help="Every card that hasn't been printed yet")
-    sheet.add_argument("--paper", choices=PAPER_SIZES, default="letter")
     sheet.add_argument("--output", type=Path, default=PRINT_FOLDER / "card_sheet.pdf")
 
     printed = commands.add_parser("printed", help="Record cards as printed")
@@ -233,7 +224,7 @@ def main() -> None:
             cards = library.unprinted if args.unprinted else library.find(args.cards)
             if not cards:
                 raise ValueError("Every card has already been printed")
-            page_count = PrintSheet(PAPER_SIZES[args.paper]).save(cards, args.output)
+            page_count = PrintSheet().save(cards, args.output)
             print(f"{len(cards)} cards on {page_count} page(s): {args.output}")
             if empty := -len(cards) % PrintSheet.PER_PAGE:
                 print(f"{empty} empty spot(s) on the last page")

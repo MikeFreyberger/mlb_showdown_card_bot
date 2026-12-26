@@ -41,8 +41,7 @@ They pick up to nine, tap "Copy picks", and paste back a line starting with "Pri
 Look at the result before sending it. Nine cards fill a page. With fewer, ask whether to repeat some
 as spares (repeat the name) or wait for more cards. `--unprinted` prints everything outstanding.
 
-`--paper letter` (default) leaves 0.5in side and 0.25in top/bottom margins. `--paper tabloid` (11x17)
-has far wider ones, for when a printer clips the edges.
+The page is US Letter, portrait, with 0.5in side and 0.25in top/bottom margins.
 
 Printing advice to pass on:
 - Single-sided color at 100% / actual size, never "scale to fit". A card must measure 2.5in wide.
