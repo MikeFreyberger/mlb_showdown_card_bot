@@ -1,0 +1,24 @@
+{
+  "base_name": "Greg Maddux",
+  "base_year": "1995",
+  "character_name": "Jimmy Neutron",
+  "command": 4,
+  "dark_mode": false,
+  "defense": {},
+  "hide_bot_logo": true,
+  "hide_set_year_text": true,
+  "hide_team_logo": true,
+  "image_path": "photos/jimmy-neutron.png",
+  "ip": 7,
+  "output_filename": null,
+  "outs": 17,
+  "parallel": null,
+  "set": "2002",
+  "set_number": "20/98",
+  "speed": null,
+  "speed_letter": null,
+  "stats": {
+    "BB": 84
+  },
+  "team_override": null
+}

@@ -1,0 +1,22 @@
+{
+  "base_name": "Jose Altuve",
+  "base_year": "2017",
+  "character_name": "Spin the Dino",
+  "command": null,
+  "dark_mode": false,
+  "defense": {},
+  "hide_bot_logo": true,
+  "hide_set_year_text": true,
+  "hide_team_logo": true,
+  "image_path": "photos/spin-the-dino.png",
+  "ip": null,
+  "output_filename": null,
+  "outs": null,
+  "parallel": null,
+  "set": "2002",
+  "set_number": "18/98",
+  "speed": 15,
+  "speed_letter": null,
+  "stats": {},
+  "team_override": null
+}
