@@ -2,15 +2,17 @@
   "base_name": "Jason Kendall",
   "base_year": "1998",
   "character_name": "Aslan",
+  "chart": null,
   "command": 11,
   "dark_mode": false,
+  "datasource": null,
   "defense": {
     "CA": 8
   },
   "hide_bot_logo": true,
   "hide_set_year_text": true,
   "hide_team_logo": true,
-  "image_path": "/root/.claude/uploads/b78a4aeb-21b4-5494-af82-4cbaaef62dc0/da905c46-image.webp",
+  "image_path": "photos/aslan.png",
   "ip": null,
   "output_filename": null,
   "outs": 5,
