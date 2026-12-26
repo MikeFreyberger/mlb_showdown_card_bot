@@ -307,6 +307,9 @@ def render_card(card: ShowdownPlayerCard, character_name: str, output_filename: 
     card.image.output_file_name = f"{slug}.{card.image.file_format.extension}"
 
     card.generate_card_image(show=show)
+    # A PHOTO THAT FAILS TO LOAD RENDERS AS A SILHOUETTE - FAIL LOUDLY RATHER THAN SAVE THAT AS THE CARD
+    if card.image.error:
+        raise RuntimeError(f"Card image error: {card.image.error}")
 
 
 def resolve_chart_slot_targets(card_data: dict, state: dict, targets: dict[str, int]) -> dict:

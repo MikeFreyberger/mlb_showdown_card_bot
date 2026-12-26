@@ -40,7 +40,7 @@ Don't guess any of these — confirm with the user first:
 4. **Photo** — a local file path. If the user hasn't given one, ask where it lives (check an
    existing `photos/` folder in the repo root first) rather than running without one. Copy it into
    `photos/` and pass that relative path, then commit it with the card. A photo left anywhere else
-   means the card can't be re-rendered on another machine.
+   means the card can't be re-rendered on another machine. Use PNG, JPEG, GIF or WEBP (not AVIF).
 
 If any of the four is missing or ambiguous, ask - don't default a character's identity or source
 player on your own.
