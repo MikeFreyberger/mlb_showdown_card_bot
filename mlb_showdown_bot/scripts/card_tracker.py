@@ -33,6 +33,7 @@ ALIASES = {
     "rupenzel": "rapunzel",
     "dinospin": "spinthedino",
     "jesse": "jessie",
+    "leolizard": "leo",
 }
 
 
