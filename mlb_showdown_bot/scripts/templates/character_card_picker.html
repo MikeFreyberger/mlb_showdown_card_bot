@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Showdown card picker</title>
+<meta name="claude:search" content="A gallery of custom character baseball cards in MLB Showdown style, showing which are printed and which are still to do. Tap cards to pick nine for a print sheet, open any card full size and swipe through, then copy the list of picks. Dark page with a red tray showing the nine slots. Also called a card gallery, card chooser or print sheet picker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,800&family=Barlow:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#141414;color:#fff;font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+header,main{max-width:1240px;margin:auto;padding:24px 16px 0}
+h1,.n{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:800;font-style:italic;text-transform:uppercase;line-height:1.05}
+h1{font-size:clamp(34px,6vw,52px);margin:0 0 6px}
+header p{margin:0;color:#cfcfcf}
+#tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+#tabs button{padding:0 16px;border-radius:6px;background:#333}#tabs [aria-pressed=true]{background:#fff;color:#141414;font-weight:600}
+.done img{opacity:.55}.done.on img{opacity:1}.empty{grid-column:1/-1;color:#cfcfcf}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,max(150px,18%)),1fr));gap:20px 14px;padding-bottom:230px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;min-height:44px}
+button:focus-visible{outline:3px solid #f5c750;outline-offset:3px}
+.pick{display:block;width:100%;position:relative;border-radius:4.5%/3.2%}
+img{display:block;width:100%;height:auto;aspect-ratio:1488/2079;border-radius:4.5%/3.2%;background:#2a2a2a}
+.on .pick{box-shadow:0 0 0 5px #d8431f}
+.on .pick::after{content:attr(data-n);position:absolute;top:8px;left:8px;width:44px;height:44px;border-radius:50%;background:#d8431f;color:#fff;font:italic 800 28px/42px "Barlow Condensed",Impact,sans-serif}
+.cap{display:flex;justify-content:space-between;gap:8px;margin-top:10px}
+.n{font-size:21px}.cap small{display:block;font-size:14px;color:#cfcfcf}
+.view{flex:none;padding:0 6px;text-decoration:underline;text-underline-offset:3px}
+#tray{position:fixed;inset:auto 0 0;background:#b93414;padding:12px 16px}
+#tray>div{max-width:700px;margin:auto}
+#slots{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}
+#slots>*{aspect-ratio:5/7;min-height:0;border-radius:3px;background:#8c2509;overflow:hidden}
+#slots img{border-radius:0;height:100%}
+.row{display:flex;gap:16px;align-items:center;margin-top:8px}
+#msg{flex:1;margin:0;font-weight:600;line-height:1.3}
+.go{background:#fff;color:#141414;font-weight:600;padding:0 18px;border-radius:6px}
+.go:disabled{opacity:.5;cursor:default}
+#list{margin:8px 0 0;user-select:all;-webkit-user-select:all}
+dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:#0a0a0a;color:#fff}
+dialog[open]{display:flex;flex-direction:column}
+#reel{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory}
+#reel>div{flex:0 0 100%;height:100%;scroll-snap-align:center;display:grid;place-items:center;padding:12px}
+#reel img{width:auto;height:auto;max-width:100%;max-height:100%;min-height:0}
+.bar{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;padding:12px 16px 24px}
+.bar button{padding:0 16px;border-radius:6px;background:#333}.bar #dp{background:#d8431f;min-width:120px;font-weight:600}
+</style></head><body>
+<header><h1>Pick nine to print</h1><p>Tap a card to pick it. Tap View to see it large and swipe through.</p><div id="tabs"></div></header>
+<main id="grid"></main>
+<section id="tray" aria-label="Your picks"><div><div id="slots"></div>
+<div class="row"><p id="msg" aria-live="polite"></p><button id="clear">Clear</button><button id="copy" class="go">Copy picks</button></div><p id="list" hidden></p></div></section>
+<dialog id="dlg" aria-label="Card viewer"><div id="reel"></div><div class="bar"><button id="prev">Previous</button><button id="dp">Pick</button><button id="next">Next</button><button id="close">Close</button></div></dialog>
+<script>{
+// CARDS IS FILLED IN BY print_character_cards.py
+const CARDS=__CARDS__;
+const MAX=9,$=i=>document.getElementById(i),by=n=>CARDS.find(c=>c.name===n),done=c=>c.printed.length>0;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const TABS={todo:['To print',c=>!done(c)],printed:['Printed',done],all:['All',()=>true]};
+const log=JSON.stringify(CARDS.map(c=>c.printed.length));
+let tab=CARDS.some(c=>!done(c))?'todo':'all',P=[],cur=0,note='',shown=[];
+// Picks last between visits, until a print run is logged: then anything already printed is dropped.
+try{const s=JSON.parse(localStorage.getItem('picks-v2'));if(s)P=s.picks.filter(n=>by(n)&&(s.log===log||!done(by(n)))).slice(0,MAX)}catch{}
+const text=()=>'Print these: '+P.join(', ');
+function list(){
+ $('tabs').innerHTML=Object.entries(TABS).map(([k,[l,f]])=>`<button id="tab-${k}" data-t="${k}" aria-pressed="${k===tab}">${l} (${CARDS.filter(f).length})</button>`).join('');
+ shown=CARDS.filter(TABS[tab][1]);
+ $('grid').innerHTML=shown.map((c,i)=>`<article class="${done(c)?'done':''}"><button class="pick" data-i="${i}" aria-label="Pick ${esc(c.name)}"><img src="${esc(c.image)}" alt="${esc(c.name)} card" loading="lazy"></button><div class="cap"><div><div class="n">${esc(c.name)}</div><small>${esc(c.number)} ${esc(c.basedOn)}${done(c)?'<br>Printed '+esc(c.printed.at(-1)):''}</small></div><button class="view" data-v="${i}" aria-label="View ${esc(c.name)}">View</button></div></article>`).join('')||'<p class="empty">Nothing here yet.</p>';
+ $('reel').innerHTML=shown.map(c=>`<div><img src="${esc(c.image)}" alt="${esc(c.name)} card" loading="lazy"></div>`).join('');
+ cur=0;draw();
+}
+function draw(){
+ [...$('grid').querySelectorAll('article')].forEach((a,i)=>{const p=P.indexOf(shown[i].name),b=a.querySelector('.pick');a.classList.toggle('on',p>=0);b.dataset.n=p+1;b.setAttribute('aria-pressed',p>=0)});
+ $('slots').innerHTML=Array.from({length:MAX},(_,i)=>P[i]?`<img src="${esc(by(P[i]).image)}" alt="${esc(P[i])}">`:'<span></span>').join('');
+ $('msg').textContent=note||(P.length===MAX?'All nine picked. Copy and paste into the chat.':`${P.length} of ${MAX} picked`);
+ $('copy').disabled=!P.length;$('list').hidden=true;
+ if(shown[cur])$('dp').textContent=P.includes(shown[cur].name)?'Remove':P.length===MAX?'Sheet is full':'Pick';
+ note='';try{localStorage.setItem('picks-v2',JSON.stringify({log,picks:P}))}catch{}
+}
+function flip(n){if(P.includes(n))P=P.filter(x=>x!==n);else if(P.length<MAX)P.push(n);else note='Sheet is full. Remove one first.';draw()}
+const go=(i,b='smooth')=>{const r=$('reel');r.scrollTo({left:Math.max(0,Math.min(shown.length-1,i))*r.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':b})};
+$('tabs').onclick=e=>{const t=e.target.closest('[data-t]');if(t){tab=t.dataset.t;list();$('tab-'+tab).focus()}};
+$('grid').onclick=e=>{const p=e.target.closest('.pick'),v=e.target.closest('.view');if(p)flip(shown[+p.dataset.i].name);if(v){cur=+v.dataset.v;$('dlg').showModal();go(cur,'instant');draw()}};
+$('reel').onscroll=()=>{const r=$('reel'),i=Math.round(r.scrollLeft/r.clientWidth);if(i!==cur&&shown[i]){cur=i;draw()}};
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);$('close').onclick=()=>$('dlg').close();$('dp').onclick=()=>flip(shown[cur].name);
+$('dlg').onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();go(cur+d)}};
+$('clear').onclick=()=>{P=[];draw()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(text());$('msg').textContent='Copied. Paste it into the chat.'}catch{$('list').textContent=text();$('list').hidden=false;$('msg').textContent='Select and copy this:'}};
+list();
+}</script></body></html>
