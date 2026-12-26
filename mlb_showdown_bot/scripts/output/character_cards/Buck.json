@@ -1,0 +1,26 @@
+{
+  "base_name": "Alfonso Soriano",
+  "base_year": "2006",
+  "character_name": "Buck",
+  "command": null,
+  "dark_mode": false,
+  "defense": {
+    "LFRF": 0
+  },
+  "hide_bot_logo": true,
+  "hide_set_year_text": true,
+  "hide_team_logo": true,
+  "image_path": "/root/.claude/uploads/b78a4aeb-21b4-5494-af82-4cbaaef62dc0/631cfa4a-image.png",
+  "ip": null,
+  "output_filename": null,
+  "outs": null,
+  "parallel": null,
+  "set": "2002",
+  "set_number": "16/98",
+  "speed": null,
+  "speed_letter": null,
+  "stats": {
+    "HR": 42
+  },
+  "team_override": null
+}
