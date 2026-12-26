@@ -10,6 +10,7 @@ blank line between the lineup, the starters and the relievers.
     .venv/bin/python -m mlb_showdown_bot.scripts.card_tracker
 """
 import argparse
+import re
 import threading
 import webbrowser
 from dataclasses import asdict, dataclass
@@ -59,7 +60,8 @@ class Team:
                 print(f"Skipping line in {path.name} (expected 'pos -- name'): {line}")
                 continue
             name = name.strip()
-            key = normalize_name(name)
+            # A NOTE IN PARENTHESES, EX: "zeda (camp dino)", ISN'T PART OF THE CARD NAME
+            key = normalize_name(re.sub(r"\(.*?\)", "", name))
             groups[-1].append(RosterSlot(position.strip().upper(), name, card_names.get(ALIASES.get(key, key))))
         return cls(owner=path.stem.removesuffix("_team").title(), groups=[g for g in groups if g])
 

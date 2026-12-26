@@ -1,10 +1,10 @@
-c -- zeda (camp dino)
+c -- jesse (toy story)
 1b -- leo lizard 
 2b -- coco
 3b -- minnie mouse
 ss -- ghost spider
 ss -- rupenzel
-rf -- jesse (toy story)
+rf -- zeda (camp dino)
 cf -- elasti girl
 lf -- penelope von sweets
 dh -- moana
