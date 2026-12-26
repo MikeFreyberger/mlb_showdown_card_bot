@@ -1,0 +1,16 @@
+c -- aslan
+1b -- hercules
+2b -- dino spin
+3b -- buzz lightyear
+ss -- shoot (orange triceratops from camp dino)
+rf -- dash
+cf -- lightning mcqueen
+lf -- bleau the bear
+dh -- mr incredible 
+
+sp -- mickey mouse
+sp -- martin (wild kratz)
+sp -- chris (wild kratz)
+
+rp -- toothless
+sp -- spin
