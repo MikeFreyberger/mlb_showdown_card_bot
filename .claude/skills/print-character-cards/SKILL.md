@@ -11,16 +11,12 @@ Wraps `mlb_showdown_bot/scripts/print_character_cards.py`. It only needs Pillow:
 
 ## 1. Make sure every card is here
 
-New characters often sit on unmerged `characters/*` branches. Before listing or picking, check:
+Cards are committed straight to `master` on the fork, so get up to date before listing or picking:
 
 ```bash
 REMOTE=$(git remote | grep -x myfork || echo origin)  # the fork: `origin` in cloud sessions
-git fetch -q $REMOTE
-git branch -r --no-merged HEAD --list "$REMOTE/character-cards" "$REMOTE/characters/*"
+git checkout master && git pull --ff-only $REMOTE master
 ```
-
-If that lists any, tell the user which cards are missing and merge those branches into the working
-branch (never into `character-cards` or `master` unasked).
 
 ## 2. Show what's left
 

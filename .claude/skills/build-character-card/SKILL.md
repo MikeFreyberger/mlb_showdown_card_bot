@@ -62,18 +62,13 @@ Use the repo's `.venv` (see Environment note below) rather than a bare `python`:
 
 **Every new character is part of the 98-card character set**, so always pass
 `--set-number "<n>/98"`. The number prints where the real year badge would have gone. Don't ask the
-user for it. Use the next unused number: one more than the highest `N/98` already assigned. Check
-the `character-cards` branch and any leftover unmerged `characters/*` branches, so two cards don't
-claim the same number:
+user for it. Use the next unused number: one more than the highest `N/98` already on `master`:
 
 ```bash
 REMOTE=$(git remote | grep -x myfork || echo origin)  # the fork: `origin` in cloud sessions
 git fetch -q $REMOTE
-for ref in $(git for-each-ref --format='%(refname)' "refs/remotes/$REMOTE/character-cards" "refs/remotes/$REMOTE/characters/*"); do
-  for f in $(git ls-tree --name-only "$ref" mlb_showdown_bot/scripts/output/character_cards/ | grep '\.json$'); do
-    git show "$ref:$f" | grep -o '"set_number": "[0-9]*/98"'
-  done
-done | grep -o '[0-9]*/' | tr -d / | sort -n | tail -1   # highest used; next = this + 1
+git grep -ho '"set_number": "[0-9]*/98"' $REMOTE/master -- mlb_showdown_bot/scripts/output/character_cards \
+  | grep -o '[0-9]*/' | tr -d / | sort -n | tail -1   # highest used; next = this + 1
 ```
 
 Override this only when the user names a specific number. Always write it in the full `n/98` form
@@ -171,20 +166,20 @@ happy, display the final image again with the Read tool (even if it looks the sa
 iteration you showed) alongside the final stat line/points total, and confirm the file path. If
 they want a different save location, pass `--output-folder`.
 
-### Commit straight to `character-cards`
+### Commit straight to `master`
 
-Cards are committed directly to the **`character-cards`** branch on the fork: no per-character branch
-and no PR. Do this once the user is happy (or when they ask to commit):
+Cards are committed directly to **`master`** on the fork: no per-character branch and no PR. Do this
+once the user is happy (or when they ask to commit):
 
-1. Get on the latest `character-cards`:
+1. Get on the latest fork `master`:
    `REMOTE=$(git remote | grep -x myfork || echo origin)` (the fork: `origin` in cloud sessions), then
-   `git checkout character-cards && git pull --ff-only $REMOTE character-cards`.
+   `git checkout master && git pull --ff-only $REMOTE master`.
 2. Commit only that character's `<Character>.jpg`, `<Character>.json` and photo (the folder is
    un-ignored in `.gitignore`), using a message like
    `Add <Character> character card (<Base Player>, <Year>)`.
-3. `git push $REMOTE character-cards`.
+3. `git push $REMOTE master`.
 
-Merging `character-cards` into `master` happens only when the user asks.
+Pulling in upstream's `master` happens in batches, only when the user asks.
 
 ## Team rosters
 
