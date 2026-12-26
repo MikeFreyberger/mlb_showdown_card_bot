@@ -45,6 +45,11 @@ Don't guess any of these — confirm with the user first:
 If any of the four is missing or ambiguous, ask - don't default a character's identity or source
 player on your own.
 
+**Framing:** center the character's body on the card. It's fine for the stat box to cover feet; don't
+shift them sideways to avoid it. The card zooms a cutout to fill the frame, so if it gets cropped, pad
+it onto a transparent 1488x2079 canvas (saved as `photos/<name>-padded.png`), centering on the solid
+figure and ignoring faint shadows.
+
 ## 3. Generate the first version
 
 Run with no stat overrides so the first look is the base player's real season, just re-skinned.
