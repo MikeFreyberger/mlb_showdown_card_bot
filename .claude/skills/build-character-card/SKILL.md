@@ -38,7 +38,9 @@ Don't guess any of these — confirm with the user first:
    base player's real role (see script docstring note on `--defense`); otherwise it's inherited
    automatically and you can skip the flag.
 4. **Photo** — a local file path. If the user hasn't given one, ask where it lives (check an
-   existing `photos/` folder in the repo root first) rather than running without one.
+   existing `photos/` folder in the repo root first) rather than running without one. Copy it into
+   `photos/` and pass that relative path, then commit it with the card. A photo left anywhere else
+   means the card can't be re-rendered on another machine.
 
 If any of the four is missing or ambiguous, ask - don't default a character's identity or source
 player on your own.
@@ -65,8 +67,9 @@ the `character-cards` branch and any unmerged `characters/*` branches, so two op
 the same number:
 
 ```bash
-git fetch -q origin
-for ref in $(git for-each-ref --format='%(refname)' refs/remotes/origin/character-cards 'refs/remotes/origin/characters/*'); do
+REMOTE=$(git remote | grep -x myfork || echo origin)  # the fork: `origin` in cloud sessions
+git fetch -q $REMOTE
+for ref in $(git for-each-ref --format='%(refname)' "refs/remotes/$REMOTE/character-cards" "refs/remotes/$REMOTE/characters/*"); do
   for f in $(git ls-tree --name-only "$ref" mlb_showdown_bot/scripts/output/character_cards/ | grep '\.json$'); do
     git show "$ref:$f" | grep -o '"set_number": "[0-9]*/98"'
   done
@@ -174,17 +177,26 @@ Every character goes up as a PR into the **`character-cards`** branch, not `mast
 Do this once the user is happy (or when they ask to commit):
 
 1. Branch from the latest `character-cards`:
-   `git fetch origin character-cards && git checkout -b characters/<character-slug> origin/character-cards`
+   `git fetch $REMOTE character-cards && git checkout -b characters/<character-slug> $REMOTE/character-cards`
    (if you already committed on another branch, cherry-pick or merge onto this one).
-2. Commit only that character's `<Character>.jpg` and `<Character>.json` (the folder is
+2. Commit only that character's `<Character>.jpg`, `<Character>.json` and photo (the folder is
    un-ignored in `.gitignore`), using a message like
    `Add <Character> character card (<Base Player>, <Year>)`.
-3. `git push -u origin characters/<character-slug>`.
+3. `git push -u $REMOTE characters/<character-slug>`.
 4. Open the PR with the GitHub MCP `create_pull_request` tool, using `base: character-cards`.
    Title it like the commit. In the body, list the base player/year, set number, points, and the
    stat overrides used.
 5. Later tweaks to that character go on the same branch, and the open PR updates with them. Don't
    open a second PR.
+
+## Team rosters
+
+Each `<owner>_team.txt` in the repo root is a roster. To see which cards a team has and which are
+still needed (writes and opens `mlb_showdown_bot/scripts/output/teams.html`):
+
+```bash
+.venv/bin/python -m mlb_showdown_bot.scripts.team_viewer [owner]
+```
 
 ## Environment note
 

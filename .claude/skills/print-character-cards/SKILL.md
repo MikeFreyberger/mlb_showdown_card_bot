@@ -5,8 +5,8 @@ description: Print the fictional character Showdown cards at real trading card s
 
 # Print Character Cards
 
-Wraps `mlb_showdown_bot/scripts/print_character_cards.py`. It only needs Pillow, so plain `python3`
-works if `.venv` doesn't exist. Cards come from `build-character-card`; what's been printed lives in
+Wraps `mlb_showdown_bot/scripts/print_character_cards.py`. It only needs Pillow: use `.venv/bin/python` when
+`.venv` exists, otherwise plain `python3`. Cards come from `build-character-card`; what's been printed lives in
 `mlb_showdown_bot/scripts/character_print_log.json`.
 
 ## 1. Make sure every card is here
@@ -14,8 +14,9 @@ works if `.venv` doesn't exist. Cards come from `build-character-card`; what's b
 New characters often sit on unmerged `characters/*` branches. Before listing or picking, check:
 
 ```bash
-git fetch -q origin '+refs/heads/*:refs/remotes/origin/*'
-git branch -r --no-merged HEAD --list origin/character-cards 'origin/characters/*'
+REMOTE=$(git remote | grep -x myfork || echo origin)  # the fork: `origin` in cloud sessions
+git fetch -q $REMOTE
+git branch -r --no-merged HEAD --list "$REMOTE/character-cards" "$REMOTE/characters/*"
 ```
 
 If that lists any, tell the user which cards are missing and merge those branches into the working
@@ -24,8 +25,8 @@ branch (never into `character-cards` or `master` unasked).
 ## 2. Show what's left
 
 ```bash
-python3 mlb_showdown_bot/scripts/print_character_cards.py status
-python3 mlb_showdown_bot/scripts/print_character_cards.py picker
+.venv/bin/python mlb_showdown_bot/scripts/print_character_cards.py status
+.venv/bin/python mlb_showdown_bot/scripts/print_character_cards.py picker
 ```
 
 `picker` writes a page to `mlb_showdown_bot/scripts/output/print/picker/` (gitignored). Republish it
@@ -38,7 +39,7 @@ They pick up to nine, tap "Copy picks", and paste back a line starting with "Pri
 ## 3. Make the PDF
 
 ```bash
-python3 mlb_showdown_bot/scripts/print_character_cards.py sheet --cards "Hulk, Toothless, Aslan"
+.venv/bin/python mlb_showdown_bot/scripts/print_character_cards.py sheet --cards "Hulk, Toothless, Aslan"
 ```
 
 Look at the result before sending it. Nine cards fill a page. With fewer, ask whether to repeat some
@@ -59,7 +60,7 @@ Printing advice to pass on:
 Only after the user confirms the physical prints came out well, not when the PDF is made:
 
 ```bash
-python3 mlb_showdown_bot/scripts/print_character_cards.py printed --cards "Hulk, Toothless, Aslan"
+.venv/bin/python mlb_showdown_bot/scripts/print_character_cards.py printed --cards "Hulk, Toothless, Aslan"
 ```
 
 Commit the updated `character_print_log.json`, then rebuild and republish the picker (step 2) so
