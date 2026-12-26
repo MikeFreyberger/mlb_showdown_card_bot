@@ -181,6 +181,12 @@ once the user is happy (or when they ask to commit):
 
 Pulling in upstream's `master` happens in batches, only when the user asks.
 
+## Baseball Reference rate limits
+
+On a `429` / "too many Bot requests" error, don't retry in a loop. Add `--datasource mlb_api` to pull
+the base season from the MLB Stats API instead; it's saved with the card. Stats can differ slightly
+from Baseball Reference, so don't switch an existing card's source without saying so.
+
 ## Team rosters
 
 Each `<owner>_team.txt` in the repo root is a roster. The card tracker is a local web app showing each

@@ -197,6 +197,7 @@ def merge_args_into_state(args: argparse.Namespace, prev: dict | None) -> dict:
         "base_name": base_name,
         "base_year": base_year,
         "set": set_,
+        "datasource": args.datasource or prev.get("datasource"),
         "image_path": image_path,
         "stats": stats,
         "defense": defense,
@@ -216,7 +217,7 @@ def merge_args_into_state(args: argparse.Namespace, prev: dict | None) -> dict:
     }
 
 
-def fetch_baseline_card_data(base_name: str, base_year: str, set_: str) -> dict:
+def fetch_baseline_card_data(base_name: str, base_year: str, set_: str, datasource: str | None = None) -> dict:
     """One-time network fetch of the real base player's card (stats, stats_period, etc)."""
     baseline = generate_card(
         name=base_name,
@@ -225,6 +226,7 @@ def fetch_baseline_card_data(base_name: str, base_year: str, set_: str) -> dict:
         print_to_cli=False,
         show_image=False,
         store_in_logs=False,
+        **({"datasource": datasource} if datasource else {}),
     )
     if baseline.get("error"):
         raise RuntimeError(f"Failed to generate base card for {base_name} ({base_year}): {baseline['error_for_user'] or baseline['error']}")
@@ -367,6 +369,7 @@ def main():
     parser.add_argument("--base-name", default=None, help="Real player name (or bref id / MLB id) to source stats from. Required the first time a character is created; optional on edits.")
     parser.add_argument("--base-year", default=None, help="Real player's year, ex: 1997. Required the first time; optional on edits.")
     parser.add_argument("--set", default=None, help=f"Showdown set to use (default: {DEFAULT_SET})")
+    parser.add_argument("--datasource", choices=["bref", "mlb_api"], default=None, help="Where the base stats come from (default: bref before 2026). mlb_api works when Baseball Reference is rate limiting.")
     parser.add_argument("--image", default=None, help="Path to a local character image file. Required the first time; optional on edits.")
     parser.add_argument("--stat", action="append", dest="stats", default=[], help="Raw stat override as KEY=VALUE (ex: --stat HR=12 --stat SO=300). Repeatable. Merges into any saved overrides.")
     parser.add_argument("--command", type=int, default=None, help="Control/onbase number override (use with --outs)")
@@ -418,7 +421,7 @@ def main():
     print("EDITING existing character" if prev_state else "CREATING new character")
 
     try:
-        card_data = fetch_baseline_card_data(state["base_name"], state["base_year"], state["set"])
+        card_data = fetch_baseline_card_data(state["base_name"], state["base_year"], state["set"], state["datasource"])
         if chart_slot_targets:
             state = resolve_chart_slot_targets(card_data, state, chart_slot_targets)
         card = construct_card(card_data, state)
