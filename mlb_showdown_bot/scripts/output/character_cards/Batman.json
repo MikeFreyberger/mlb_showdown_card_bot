@@ -1,0 +1,27 @@
+{
+  "base_name": "Armando Benitez",
+  "base_year": "2004",
+  "character_name": "Batman",
+  "chart": "PU=1-5,SO=6-10,GB=11-13,FB=14-16,BB=17,1B=18-20,HR=21+",
+  "command": 6,
+  "dark_mode": false,
+  "datasource": "mlb_api",
+  "defense": {
+    "CL": null,
+    "RP": 0
+  },
+  "hide_bot_logo": true,
+  "hide_set_year_text": true,
+  "hide_team_logo": true,
+  "image_path": "photos/batman.png",
+  "ip": null,
+  "output_filename": null,
+  "outs": 16,
+  "parallel": null,
+  "set": "2002",
+  "set_number": "27/98",
+  "speed": null,
+  "speed_letter": null,
+  "stats": {},
+  "team_override": null
+}
