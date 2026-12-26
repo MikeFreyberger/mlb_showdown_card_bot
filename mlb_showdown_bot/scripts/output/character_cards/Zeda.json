@@ -1,0 +1,26 @@
+{
+  "base_name": "Barry Bonds",
+  "base_year": "2001",
+  "character_name": "Zeda",
+  "chart": "SO=1-2,FB=3-5,BB=6-7,1B=8-12,1B+=13-14,2B=15,3B=16,HR=17+",
+  "command": 15,
+  "dark_mode": false,
+  "datasource": "mlb_api",
+  "defense": {
+    "LFRF": 4
+  },
+  "hide_bot_logo": true,
+  "hide_set_year_text": true,
+  "hide_team_logo": true,
+  "image_path": "photos/zeda.jpeg",
+  "ip": null,
+  "output_filename": null,
+  "outs": 5,
+  "parallel": null,
+  "set": "2002",
+  "set_number": "22/98",
+  "speed": 26,
+  "speed_letter": "A",
+  "stats": {},
+  "team_override": null
+}
