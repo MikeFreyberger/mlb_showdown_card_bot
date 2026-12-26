@@ -2,8 +2,10 @@
   "base_name": "Joe Morgan",
   "base_year": "1975",
   "character_name": "Luke Skywalker",
+  "chart": null,
   "command": null,
   "dark_mode": false,
+  "datasource": null,
   "defense": {},
   "hide_bot_logo": true,
   "hide_set_year_text": true,
@@ -15,8 +17,8 @@
   "parallel": null,
   "set": "2002",
   "set_number": "5/98",
-  "speed": null,
-  "speed_letter": null,
+  "speed": 18,
+  "speed_letter": "A",
   "stats": {},
   "team_override": null
 }
