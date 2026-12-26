@@ -1,0 +1,26 @@
+{
+  "base_name": "Ivan Rodriguez",
+  "base_year": "1999",
+  "character_name": "Jessie",
+  "chart": "GB=1-5,FB=6,1B=7-13,1B+=14-15,2B=16-19,HR=20+",
+  "command": 12,
+  "dark_mode": false,
+  "datasource": "mlb_api",
+  "defense": {
+    "CA": 10
+  },
+  "hide_bot_logo": true,
+  "hide_set_year_text": true,
+  "hide_team_logo": true,
+  "image_path": "photos/jessie-padded.png",
+  "ip": null,
+  "output_filename": null,
+  "outs": 6,
+  "parallel": null,
+  "set": "2002",
+  "set_number": "24/98",
+  "speed": 16,
+  "speed_letter": "B",
+  "stats": {},
+  "team_override": null
+}
